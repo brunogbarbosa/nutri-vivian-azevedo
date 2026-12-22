@@ -1,0 +1,38 @@
+name: Verificação remota
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - name: Preparar Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui" --no-package-lock playwright@1.65.0 @axe-core/playwright@4.14.0
+          "$RUNNER_TEMP/ui/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Validar a interface de produção
+        env:
+          NODE_PATH: ${{ runner.temp }}/ui/node_modules
+        run: |
+          npm run start > "$RUNNER_TEMP/site.log" 2>&1 &
+          trap 'cat "$RUNNER_TEMP/site.log"' EXIT
+          node scripts/verify-site.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revisao-responsiva
+          path: .review/
+          include-hidden-files: true
+          retention-days: 14
