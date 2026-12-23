@@ -6,7 +6,7 @@ import styles from "./hero.module.css";
 // One original, unretouched photograph across every viewport.
 const heroPortrait = {
   src: "/images/vivian-hero.jpg",
-  alt: "Vivian Azevedo sorrindo, de conjunto verde-menta, em retrato profissional",
+  alt: "Vivian Azevedo sorrindo, de camisa vinho, em retrato profissional",
 };
 
 export function Hero() {
